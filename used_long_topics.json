@@ -4,7 +4,8 @@
     "smart_tv_and_device_trends_india_2024",
     "kerala_tech_tv_display_trends_2025",
     "india_smart_tv_gadget_updates_2024",
-    "top_5_budget_smart_home_gadgets_2024"
+    "top_5_budget_smart_home_gadgets_2024",
+    "smart_tvs_india_2024_lumio_hisense_karbonn_infinix"
   ],
   "episodes": [
     {
@@ -30,6 +31,11 @@
     {
       "id": "PmDGVeKBLvE",
       "title": "വീട് സ്മാർട്ട് ആക്കാം! Top 5 Budget Smart Home Gadgets in Malayalam",
+      "category": "top5_budget"
+    },
+    {
+      "id": "m_oNYMuuRd4",
+      "title": "സൂപ്പർ വിലയിൽ പുതിയ സ്മാർട്ട് ടിവികൾ | New Smart TVs in India",
       "category": "top5_budget"
     }
   ]
