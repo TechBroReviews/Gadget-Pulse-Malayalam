@@ -19,5 +19,10 @@
   "robotic_vacuum_lidar_mapping",
   "apple_iphone_18_launch_leak_specs",
   "realme_17_5g_leak",
-  "xiaomi_18_pro_launch_india"
+  "xiaomi_18_pro_launch_india",
+  {
+    "date_ist": "2026-12-11",
+    "name": "ECOVACS Deebot Y1 Pro",
+    "category": "Smart Home & Appliances"
+  }
 ]
