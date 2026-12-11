@@ -1289,8 +1289,22 @@ def publish_fb_only() -> None:
     if meta.get("date_ist") != today_ist:
         print(f"[FB] Stale artifact ({meta.get('date_ist')} != {today_ist}), skipping.")
         return
-    token = os.environ["META_ACCESS_TOKEN"]
+    raw_token = os.environ["META_ACCESS_TOKEN"]
     page_id = os.environ["FB_PAGE_ID"]
+    # Resolve Page-specific Access Token if META_ACCESS_TOKEN is a User/System User token
+    token = raw_token
+    try:
+        pt_resp = requests.get(
+            f"https://graph.facebook.com/v21.0/{page_id}",
+            params={"fields": "access_token", "access_token": raw_token},
+            timeout=20,
+        ).json()
+        if pt_resp.get("access_token"):
+            token = pt_resp["access_token"]
+            print("[FB] Resolved Page-specific access token.")
+    except Exception:
+        pass
+
     init = requests.post(
         f"https://graph.facebook.com/v21.0/{page_id}/video_reels",
         data={"upload_phase": "start", "access_token": token},
