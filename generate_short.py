@@ -223,6 +223,10 @@ def load_json_list(path: Path) -> list:
             data = json.loads(path.read_text(encoding="utf-8"))
             if isinstance(data, list):
                 return data
+            if isinstance(data, dict):
+                for key in ("used_list", "topics", "items", "history"):
+                    if isinstance(data.get(key), list):
+                        return data[key]
         except Exception:
             pass
     return []
@@ -977,7 +981,7 @@ def generate_gadget_plan(category: str, used_topics: list, api_key: str) -> Gadg
     if not api_key or genai is None:
         raise RuntimeError("GEMINI_API_KEY is missing.")
     client = genai.Client(api_key=api_key)
-    recent_names = [t.get("name", str(t)) for t in used_topics[-25:]]
+    recent_names = [t.get("name", str(t)) if isinstance(t, dict) else str(t) for t in used_topics[-25:]]
 
     prompt = f"""You are producing a 35-45 second Malayalam YouTube Short / Reel for "Gadget Pulse Malayalam".
 Today's category: {category}
