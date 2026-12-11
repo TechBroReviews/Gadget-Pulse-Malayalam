@@ -17,6 +17,7 @@ on:
         type: choice
         options:
           - "full_653pm_build"
+          - "dry_run_sample_pair"
           - "publish_ig_now"
           - "publish_fb_now"
 
@@ -47,7 +48,7 @@ jobs:
       - name: Install Python dependencies
         run: |
           python -m pip install --upgrade pip
-          pip install pillow google-genai edge-tts requests pydantic google-api-python-client google-auth google-auth-oauthlib
+          pip install pillow numpy google-genai edge-tts requests pydantic google-api-python-client google-auth google-auth-oauthlib
 
       - name: Generate Tech Short & upload to YouTube (8:00 PM IST)
         env:
@@ -74,18 +75,57 @@ jobs:
             build_short/meta_payload.json
           retention-days: 1
 
-      - name: Commit updated topic history
+      - name: Commit updated topic and animation history
         run: |
-          if [ -f used_topics.json ]; then
-            git config user.name "github-actions[bot]"
-            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add used_topics.json
-            if ! git diff --staged --quiet; then
-              git commit -m "chore: record published gadget topic [skip ci]"
-              git pull --rebase -X ours origin main || true
-              git push
-            fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          [ -f used_topics.json ] && git add used_topics.json || true
+          [ -f used_animations.json ] && git add used_animations.json || true
+          if ! git diff --staged --quiet; then
+            git commit -m "chore: record published gadget topic and animation style [skip ci]"
+            git pull --rebase -X ours origin main || true
+            git push
           fi
+
+  dry-run-sample-pair:
+    if: github.event.inputs.action_mode == 'dry_run_sample_pair'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install FFmpeg, HarfBuzz, and Malayalam Unicode fonts
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg libharfbuzz0b libfribidi0 libraqm0 fonts-noto-core fonts-smc-manjari
+
+      - name: Install Python dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install pillow numpy google-genai edge-tts requests pydantic google-api-python-client google-auth google-auth-oauthlib
+
+      - name: Render 2 Sample Shorts (Dry-Run, No Publish)
+        env:
+          TTS_VOICE: "ml-IN-MidhunNeural"
+        run: |
+          python generate_short.py --sample-pair
+
+      - name: Upload Sample Pair Artifacts for Review
+        uses: actions/upload-artifact@v4
+        with:
+          name: gadget-sample-pair-dry-run
+          path: |
+            build_short/samples/sample_1/final_short.mp4
+            build_short/samples/sample_2/final_short.mp4
+            build_short/samples/comparison_report.json
+          retention-days: 3
 
   publish-instagram-reel:
     if: github.event.schedule == '07 15 * * *' || github.event.inputs.action_mode == 'publish_ig_now'
@@ -101,10 +141,9 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           mkdir -p build_short
-          TODAY_UTC=$(date -u +%Y-%m-%d)
-          for RID in $(gh run list --workflow="daily_youtube_shorts.yml" --status=success --limit=10 --json databaseId,createdAt -q ".[] | select(.createdAt | startswith(\"$TODAY_UTC\")) | .databaseId"); do
+          for RID in $(gh run list --workflow="daily_youtube_shorts.yml" --status=success --limit=10 --json databaseId -q '.[].databaseId'); do
             if gh run download "$RID" --name gadget-ig-reel-handoff --dir build_short 2>/dev/null; then
-              echo "Downloaded today's gadget-ig-reel-handoff from run $RID"
+              echo "Downloaded gadget-ig-reel-handoff from run $RID"
               break
             fi
           done
@@ -116,7 +155,7 @@ jobs:
 
       - name: Install Python dependencies
         run: |
-          pip install requests pillow google-genai edge-tts pydantic google-api-python-client google-auth google-auth-oauthlib
+          pip install requests pillow numpy google-genai edge-tts pydantic google-api-python-client google-auth google-auth-oauthlib
 
       - name: Stage MP4 via temporary GitHub Release for Instagram Reels
         if: hashFiles('build_short/final_short_meta.mp4') != ''
@@ -156,10 +195,9 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           mkdir -p build_short
-          TODAY_UTC=$(date -u +%Y-%m-%d)
-          for RID in $(gh run list --workflow="daily_youtube_shorts.yml" --status=success --limit=10 --json databaseId,createdAt -q ".[] | select(.createdAt | startswith(\"$TODAY_UTC\")) | .databaseId"); do
+          for RID in $(gh run list --workflow="daily_youtube_shorts.yml" --status=success --limit=10 --json databaseId -q '.[].databaseId'); do
             if gh run download "$RID" --name gadget-ig-reel-handoff --dir build_short 2>/dev/null; then
-              echo "Downloaded today's gadget-ig-reel-handoff from run $RID"
+              echo "Downloaded gadget-ig-reel-handoff from run $RID"
               break
             fi
           done
@@ -171,7 +209,7 @@ jobs:
 
       - name: Install Python dependencies
         run: |
-          pip install requests pillow google-genai edge-tts pydantic google-api-python-client google-auth google-auth-oauthlib
+          pip install requests pillow numpy google-genai edge-tts pydantic google-api-python-client google-auth google-auth-oauthlib
 
       - name: Publish to Facebook Page Reels
         env:
