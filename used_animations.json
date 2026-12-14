@@ -13,5 +13,10 @@
     "date_ist": "2026-12-13",
     "gadget": "iQOO Z9s Pro 5G",
     "animation_type": "zoom_crop_sim"
+  },
+  {
+    "date_ist": "2026-12-14",
+    "gadget": "CMF Buds Pro 2",
+    "animation_type": "audio_waveform_anc"
   }
 ]
