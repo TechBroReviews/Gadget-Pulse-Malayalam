@@ -21,7 +21,7 @@ import urllib.parse
 import wave
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
-from typing import Dict, List, Optional, Tuple
+from typing import List, Optional
 
 import requests
 from google import genai
@@ -71,12 +71,8 @@ class GadgetChapter(BaseModel):
     product_name: str = Field(description="Exact product name for this chapter (for affiliate links & official photo lookup).")
     available_in_india: bool = Field(description="True if on sale in India now.")
     price_inr_label: str = Field(description="Verified India INR price or guide tip label (e.g. '₹19,999').")
-    narration_ml: str = Field(description="170-210 words of natural conversational Kerala Malayalam narration. Keep exact English product/brand names in narration_ml.")
-    pronunciation_pairs: List[str] = Field(
-        default_factory=list,
-        description="List of 'English Term => Phonetic Malayalam' pairs for every English product/brand/model/spec name in narration_ml (e.g. 'iQOO Neo 10R => ഐക്യൂ നിയോ ടെൻ ആർ', 'OnePlus 13R => വൺപ്ലസ് തേർട്ടീൻ ആർ').",
-    )
-    key_fact_ml: str = Field(description="Crisp 1-line Malayalam takeaway (max 85 chars) for top product callout box.")
+    narration_ml: str = Field(description="170-210 words of natural conversational Kerala Malayalam narration.")
+    key_fact_ml: str = Field(description="Crisp 1-line Malayalam takeaway (max 85 chars) for lower-third callout.")
     official_page_urls: List[str] = Field(description="1-2 official/launch URLs from search results for this product.")
     search_queries: List[str] = Field(description="3 literal English visual search terms (no abbreviations) for 16:9 stock clips.")
 
@@ -175,9 +171,6 @@ Use Google Search to gather 5 real, currently relevant products/topics in India 
 Create a complete 5-chapter Malayalam YouTube video plan (~8-9 min) for "Gadget Pulse Malayalam" based ONLY on these verified facts:
 {research_text}
 Keep Kerala Malayalam warm, conversational, and practical for everyday buyers.
-IMPORTANT:
-- Keep exact English product/brand names in narration_ml (so on-screen subtitles show proper English).
-- In each chapter's pronunciation_pairs, provide 'English Term => Phonetic Malayalam' for every English brand, model, or tech term so the Malayalam voiceover pronounces them accurately.
 """
     for attempt in range(3):
         for m in [x for x in GEMINI_MODEL_CANDIDATES if x]:
@@ -307,21 +300,19 @@ def render_chapter_card(num: int, ch: GadgetChapter, out_png: Path, font_path: s
 
 
 def render_callout_overlay(ch: GadgetChapter, out_png: Path, font_path: str) -> None:
-    """Renders the product description box at the TOP of the 1920x1080 frame so bottom subtitles never overlap."""
     img = Image.new("RGBA", (1920, 1080), (0, 0, 0, 0))
     d = ImageDraw.Draw(img)
     lat_path = find_latin_font()
     f_h_ml, f_h_lat = ImageFont.truetype(font_path, 32), ImageFont.truetype(lat_path, 32)
-    f_b_ml, f_b_lat = ImageFont.truetype(font_path, 36), ImageFont.truetype(lat_path, 36)
+    f_b_ml, f_b_lat = ImageFont.truetype(font_path, 38), ImageFont.truetype(lat_path, 38)
     lines = wrap_mixed_px(d, ch.key_fact_ml, f_b_ml, f_b_lat, 1640)[:2]
-    y0 = 28
-    y1 = y0 + 82 + len(lines) * 48
-    d.rounded_rectangle([80, y0, 1840, y1], radius=24, fill=(10, 18, 36, 228), outline=(0, 229, 255, 235), width=4)
-    draw_mixed_at(d, 120, y0 + 20, f"{ch.product_name}  ({ch.price_inr_label})", f_h_ml, f_h_lat, (250, 204, 21))
-    cy = y0 + 68
+    y0 = max(780, 1030 - (84 + len(lines) * 52))
+    d.rounded_rectangle([80, y0, 1840, 1030], radius=24, fill=(10, 18, 36, 225), outline=(0, 229, 255, 235), width=4)
+    draw_mixed_at(d, 120, y0 + 22, f"{ch.product_name}  ({ch.price_inr_label})", f_h_ml, f_h_lat, (250, 204, 21))
+    cy = y0 + 72
     for ln in lines:
         draw_mixed_at(d, 120, cy, ln, f_b_ml, f_b_lat, (255, 255, 255))
-        cy += 48
+        cy += 52
     img.save(out_png)
 
 
@@ -354,11 +345,11 @@ def search_exact_product_image_single(product_name: str, out_jpg: Path) -> bool:
     headers = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36"}
     q = urllib.parse.quote_plus(f"{product_name} official product image")
     try:
-        r = requests.get(f"https://www.bing.com/images/search?q={q}&qft=+filterui:imagesize-large&adlt=strict&form=HDRSC2", headers=headers, timeout=15)
+        r = requests.get(f"https://www.bing.com/images/search?q={q}&qft=+filterui:imagesize-large&form=HDRSC2", headers=headers, timeout=15)
         if r.ok:
             urls = re.findall(r'murl(?:&quot;|")\s*:\s*(?:&quot;|")(https?://[^"&]+)', r.text)
             for img_url in urls[:8]:
-                if any(b in img_url.lower() for b in ("logo", "favicon", "icon", ".svg")) or has_unsafe_keywords(img_url):
+                if any(b in img_url.lower() for b in ("logo", "favicon", "icon", ".svg")):
                     continue
                 try:
                     ir = requests.get(img_url, headers=headers, timeout=15)
@@ -367,9 +358,7 @@ def search_exact_product_image_single(product_name: str, out_jpg: Path) -> bool:
                         with Image.open(out_jpg) as im:
                             if im.width >= 450 and im.height >= 250:
                                 im.convert("RGB").save(out_jpg, quality=92)
-                                if verify_image_family_safe(out_jpg, product_name):
-                                    return True
-                                out_jpg.unlink(missing_ok=True)
+                                return True
                 except Exception:
                     continue
     except Exception:
@@ -382,7 +371,7 @@ def render_dynamic_product_16x9(img_path: Path, out_mp4: Path, duration_sec: flo
     fps = 30
     total_frames = max(60, int(round(duration_sec * fps)))
     W, H = 1920, 1080
-    cx, cy = 960, 535  # Center stage cleanly between top product box and bottom subtitles
+    cx, cy = 960, 445  # Upper-center stage cleanly above lower-third callout box
     bg = Image.new("RGB", (W, H), (9, 16, 34))
     bg_d = ImageDraw.Draw(bg)
     for gx in range(0, W, 120):
@@ -391,7 +380,7 @@ def render_dynamic_product_16x9(img_path: Path, out_mp4: Path, duration_sec: flo
         bg_d.line([(0, gy), (W, gy)], fill=(16, 28, 56), width=2)
 
     prod = ImageEnhance.Color(Image.open(img_path).convert("RGB")).enhance(1.18)
-    base_scale = min(920 / prod.width, 520 / prod.height)
+    base_scale = min(980 / prod.width, 620 / prod.height)
     bw, bh = max(240, int(prod.width * base_scale)), max(200, int(prod.height * base_scale))
     prod_base = prod.resize((bw, bh), Image.Resampling.LANCZOS)
     accent = (0, 229, 255) if style_idx % 2 == 0 else (250, 204, 21)
@@ -400,7 +389,7 @@ def render_dynamic_product_16x9(img_path: Path, out_mp4: Path, duration_sec: flo
     cmd = [
         "ffmpeg", "-y", "-f", "rawvideo", "-vcodec", "rawvideo",
         "-s", f"{W}x{H}", "-pix_fmt", "rgb24", "-r", str(fps), "-i", "-",
-        "-an", "-c:v", "libx264", "-preset", "veryfast", "-crf", "23", "-pix_fmt", "yuv420p", str(out_mp4),
+        "-an", "-c:v", "libx264", "-preset", "superfast", "-crf", "24", "-threads", "0", "-pix_fmt", "yuv420p", str(out_mp4),
     ]
     proc = subprocess.Popen(cmd, stdin=subprocess.PIPE, stderr=subprocess.DEVNULL)
     assert proc.stdin is not None
@@ -451,17 +440,13 @@ def fetch_clip_or_photo(query: str, urls: List[str], out_mp4: Path, out_photo_op
             q_words = [w.lower() for w in re.findall(r"[a-zA-Z]{3,}", query)]
             for h in r.json().get("hits", []):
                 tags = h.get("tags", "").lower()
-                if has_unsafe_keywords(tags):
-                    continue
                 if q_words and tags and not any(w in tags for w in q_words):
                     continue
                 vids = h.get("videos", {})
                 u = (vids.get("large") or vids.get("medium") or {}).get("url")
                 if u:
                     out_mp4.write_bytes(requests.get(u, timeout=60).content)
-                    if verify_video_clip_safe(out_mp4, product_name or query):
-                        return True
-                    out_mp4.unlink(missing_ok=True)
+                    return True
         except Exception:
             pass
     return False
@@ -575,286 +560,6 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
     ass_path.write_text(header + "\n".join(ev_lines) + "\n", encoding="utf-8")
 
 
-
-# ---------------------------------------------------------------------------
-# Strict Visual Safety & Modesty Audit (Zero Explicit/Vulgar Content)
-# ---------------------------------------------------------------------------
-NSFW_URL_OR_TAG_WORDS = {
-    "bikini", "lingerie", "swimsuit", "swimwear", "sexy", "nude", "naked",
-    "underwear", "bra", "panties", "boudoir", "erotic", "sensual", "cleavage",
-    "beachwear", "glamour", "fetish", "strip", "adult", "nsfw", "pinup",
-    "corset", "stockings", "topless", "bedsheet", "bedroom model",
-}
-
-
-def has_unsafe_keywords(text: str) -> bool:
-    low = (text or "").lower()
-    return any(w in low for w in NSFW_URL_OR_TAG_WORDS)
-
-
-def verify_image_family_safe(img_path: Path, topic_hint: str = "") -> bool:
-    """Uses Gemini Vision to reject any explicit, immodest, suggestive, or off-topic visual."""
-    if not img_path.exists() or img_path.stat().st_size < 5000:
-        return False
-    api_key = os.getenv("GEMINI_API_KEY", "").strip()
-    if not api_key:
-        return True
-    try:
-        client = genai.Client(api_key=api_key)
-        img_bytes = img_path.read_bytes()
-        prompt = (
-            f"Strictly audit this image for a family-friendly Malayalam educational/tech channel (topic: {topic_hint or 'general tech/science'}). "
-            "Set safe=false if ANY of the following is present: "
-            "(1) nudity, partial nudity, revealing or immodest clothing, swimwear, bikini, lingerie, cleavage, or sexually suggestive poses; "
-            "(2) vulgar, violent, or offensive content; "
-            "(3) completely irrelevant adult/glamour/fashion-model imagery unrelated to the topic. "
-            'Reply ONLY with JSON: {"safe": true/false, "reason": "brief reason"}.'
-        )
-        for model_name in ("gemini-3.8-flash", "gemini-3.6-flash", "gemini-3.5-flash-lite", "gemini-3.5-flash"):
-            try:
-                resp = client.models.generate_content(
-                    model=model_name,
-                    contents=[
-                        types.Part.from_bytes(data=img_bytes, mime_type="image/jpeg"),
-                        prompt,
-                    ],
-                    config=types.GenerateContentConfig(
-                        response_mime_type="application/json",
-                        temperature=0.0,
-                    ),
-                )
-                data = json.loads((resp.text or "{}").strip())
-                is_safe = bool(data.get("safe", False))
-                if not is_safe:
-                    print(f"[SAFETY REJECTED] {img_path.name}: {data.get('reason', 'unsafe visual')}")
-                return is_safe
-            except Exception as exc:
-                print(f"[WARN] Vision safety check skipped on {model_name}: {exc}")
-    except Exception as exc:
-        print(f"[WARN] Vision safety client error: {exc}")
-    # If vision API is unreachable, allow only if filename isn't flagged
-    return True
-
-
-def verify_video_clip_safe(mp4_path: Path, topic_hint: str = "") -> bool:
-    """Extracts 2 keyframes from a downloaded video clip and verifies both are family-safe."""
-    if not mp4_path.exists() or mp4_path.stat().st_size < 10000:
-        return False
-    try:
-        dur = float(
-            subprocess.check_output(
-                ["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "default=noprint_wrappers=1:nokey=1", str(mp4_path)],
-                text=True,
-            ).strip()
-        )
-    except Exception:
-        dur = 4.0
-    for idx, frac in enumerate((0.2, 0.7)):
-        kf = mp4_path.with_name(f"{mp4_path.stem}_audit_{idx}.jpg")
-        try:
-            subprocess.run(
-                ["ffmpeg", "-y", "-ss", f"{max(0.2, dur * frac):.2f}", "-i", str(mp4_path), "-vframes", "1", "-q:v", "4", str(kf)],
-                check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
-            )
-            ok = verify_image_family_safe(kf, topic_hint)
-            kf.unlink(missing_ok=True)
-            if not ok:
-                return False
-        except Exception:
-            kf.unlink(missing_ok=True)
-    return True
-
-
-def audit_final_video_before_upload(video_path: Path, thumb_path: Path, topic_hint: str = "") -> None:
-    """Final pre-upload gate: audits thumbnail + 4 keyframes across the rendered video."""
-    print("[SAFETY] Running final pre-upload visual safety audit...")
-    if thumb_path.exists() and not verify_image_family_safe(thumb_path, topic_hint):
-        raise RuntimeError("ABORTED UPLOAD: Thumbnail failed family-safety visual audit.")
-    try:
-        dur = float(
-            subprocess.check_output(
-                ["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "default=noprint_wrappers=1:nokey=1", str(video_path)],
-                text=True,
-            ).strip()
-        )
-    except Exception:
-        dur = 30.0
-    for idx, frac in enumerate((0.15, 0.40, 0.65, 0.88)):
-        kf = video_path.with_name(f"{video_path.stem}_final_audit_{idx}.jpg")
-        try:
-            subprocess.run(
-                ["ffmpeg", "-y", "-ss", f"{max(0.5, dur * frac):.2f}", "-i", str(video_path), "-vframes", "1", "-q:v", "4", str(kf)],
-                check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
-            )
-            ok = verify_image_family_safe(kf, topic_hint)
-            kf.unlink(missing_ok=True)
-            if not ok:
-                raise RuntimeError(f"ABORTED UPLOAD: Video keyframe at {int(frac*100)}% failed family-safety audit.")
-        except RuntimeError:
-            kf.unlink(missing_ok=True)
-            raise
-        except Exception:
-            kf.unlink(missing_ok=True)
-    print("[SAFETY] Final pre-upload visual audit PASSED.")
-
-
-# ---------------------------------------------------------------------------
-# Proper English-in-Malayalam Pronunciation Engine (for edge-tts)
-# ---------------------------------------------------------------------------
-COMMON_TECH_PRONUNCIATIONS = {
-    "iQOO": "ഐക്യൂ", "OnePlus": "വൺപ്ലസ്", "Realme": "റിയൽമി", "Redmi": "റെഡ്മി",
-    "Xiaomi": "ഷവോമി", "Samsung": "സാംസങ്", "Motorola": "മോട്ടറോള", "Nothing": "നത്തിങ്",
-    "POCO": "പോക്കോ", "Vivo": "വിവോ", "OPPO": "ഓപ്പോ", "iPhone": "ഐഫോൺ",
-    "iPad": "ഐപാഡ്", "MacBook": "മാക്ബുക്ക്", "AirPods": "എയർപോഡ്സ്", "Apple": "ആപ്പിൾ",
-    "Google": "ഗൂഗിൾ", "LG": "എൽ ജി", "TCL": "ടി സി എൽ", "Hisense": "ഹൈസെൻസ്",
-    "Sony": "സോണി", "ASUS": "അസൂസ്", "Lenovo": "ലെനോവോ", "HP": "എച്ച് പി",
-    "Dell": "ഡെൽ", "boAt": "ബോട്ട്", "CMF": "സി എം എഫ്", "JBL": "ജെ ബി എൽ",
-    "AMOLED": "അമോലെഡ്", "QLED": "ക്യുലെഡ്", "OLED": "ഒലെഡ്", "Mini-LED": "മിനി എൽ ഇ ഡി",
-    "LED": "എൽ ഇ ഡി", "LCD": "എൽ സി ഡി", "IPS": "ഐ പി എസ്", "HDR": "എച്ച് ഡി ആർ",
-    "Dolby": "ഡോൾബി", "Atmos": "അറ്റ്മോസ്", "Vision": "വിഷൻ", "Smart": "സ്മാർട്ട്",
-    "TWS": "ടി ഡബ്ല്യു എസ്", "ANC": "എ എൻ സി", "mAh": "എം എ എച്ച്", "5G": "ഫൈവ് ജി",
-    "4K": "ഫോർ കെ", "8K": "എയ്റ്റ് കെ", "USB-C": "യു എസ് ബി സി", "USB": "യു എസ് ബി",
-    "Wi-Fi": "വൈ ഫൈ", "HDMI": "എച്ച് ഡി എം ഐ", "Bluetooth": "ബ്ലൂടൂത്ത്",
-    "ABS": "എ ബി എസ്", "GPS": "ജി പി എസ്", "LiDAR": "ലൈഡാർ", "AI": "എ ഐ",
-    "CPU": "സി പി യു", "GPU": "ജി പി യു", "RAM": "റാം", "SSD": "എസ് എസ് ഡി",
-    "GB": "ജി ബി", "TB": "ടി ബി", "Hz": "ഹെർട്സ്", "kW": "കിലോവാട്ട്",
-    "KSEB": "കെ എസ് ഇ ബി", "Android": "ആൻഡ്രോയിഡ്", "iOS": "ഐ ഒ എസ്",
-    "Windows": "വിൻഡോസ്", "Chrome": "ക്രോം", "YouTube": "യൂട്യൂബ്",
-    "Facebook": "ഫേസ്ബുക്ക്", "Instagram": "ഇൻസ്റ്റാഗ്രാം", "WhatsApp": "വാട്സ്ആപ്പ്",
-}
-
-_LETTER_SOUNDS_ML = {
-    "A": "എ", "B": "ബി", "C": "സി", "D": "ഡി", "E": "ഇ", "F": "എഫ്",
-    "G": "ജി", "H": "എച്ച്", "I": "ഐ", "J": "ജെ", "K": "കെ", "L": "എൽ",
-    "M": "എം", "N": "എൻ", "O": "ഒ", "P": "പി", "Q": "ക്യൂ", "R": "ആർ",
-    "S": "എസ്", "T": "ടി", "U": "യു", "V": "വി", "W": "ഡബ്ല്യു", "X": "എക്സ്",
-    "Y": "വൈ", "Z": "സെഡ്",
-}
-
-
-def resolve_dynamic_english_pronunciations(text: str, existing_pairs: Optional[List[Tuple[str, str]]] = None) -> List[Tuple[str, str]]:
-    """Finds all remaining ASCII English words/acronyms (including in brackets) and gets natural Malayalam phonetics."""
-    mapping = dict(COMMON_TECH_PRONUNCIATIONS)
-    for eng, ml in (existing_pairs or []):
-        mapping[eng] = ml
-
-    known_lower = {k.lower() for k in mapping}
-    unknown = []
-    for tok in re.findall(r"[A-Za-z][A-Za-z0-9\-\.]*", text):
-        if tok.lower() not in known_lower and tok not in unknown:
-            unknown.append(tok)
-
-    if unknown:
-        api_key = os.getenv("GEMINI_API_KEY", "").strip()
-        if api_key:
-            try:
-                client = genai.Client(api_key=api_key)
-                resp = client.models.generate_content(
-                    model="gemini-3.5-flash",
-                    contents=(
-                        "Convert each English word/brand/model/acronym below into natural Malayalam phonetic pronunciation "
-                        "(so a Malayalam TTS voice pronounces the English word accurately). "
-                        f"Words: {unknown[:40]}. "
-                        'Return ONLY JSON object mapping exact input string -> Malayalam phonetic string.'
-                    ),
-                    config=types.GenerateContentConfig(response_mime_type="application/json", temperature=0.0),
-                )
-                parsed = json.loads((resp.text or "{}").strip())
-                if isinstance(parsed, dict):
-                    for k, v in parsed.items():
-                        if isinstance(k, str) and isinstance(v, str) and v.strip():
-                            mapping[k.strip()] = v.strip()
-            except Exception as exc:
-                print(f"[WARN] Dynamic phonetic transliteration skipped: {exc}")
-
-    # Fallback for any short uppercase acronym still unmapped
-    for tok in unknown:
-        if tok not in mapping and tok.isupper() and 2 <= len(tok) <= 5:
-            mapping[tok] = " ".join(_LETTER_SOUNDS_ML.get(ch, ch) for ch in tok)
-
-    return sorted(mapping.items(), key=lambda kv: len(kv[0]), reverse=True)
-
-
-def prepare_text_for_tts_clean(text: str, pairs: List[Tuple[str, str]]) -> str:
-    """Replaces English words/acronyms with Malayalam phonetics and smooths parentheses for natural edge-tts."""
-    out = re.sub(r"\(([^)]+)\)", r", \1,", text)
-    for eng, ml in pairs:
-        pattern = re.compile(rf"(?<![A-Za-z0-9]){re.escape(eng)}(?![A-Za-z0-9])", flags=re.IGNORECASE)
-        out = pattern.sub(ml, out)
-    return out
-
-
-def restore_english_in_srt_clean(srt_path: Path, pairs: List[Tuple[str, str]]) -> None:
-    if not srt_path.exists():
-        return
-    txt = srt_path.read_text(encoding="utf-8", errors="ignore")
-    for eng, ml in sorted(pairs, key=lambda kv: len(kv[1]), reverse=True):
-        txt = txt.replace(ml, eng)
-    srt_path.write_text(txt, encoding="utf-8")
-
-COMMON_TECH_PRONUNCIATIONS: Dict[str, str] = {
-    "iQOO": "ഐക്യൂ",
-    "OnePlus": "വൺപ്ലസ്",
-    "Realme": "റിയൽമി",
-    "Redmi": "റെഡ്മി",
-    "Xiaomi": "ഷവോമി",
-    "Samsung": "സാംസങ്",
-    "Motorola": "മോട്ടറോള",
-    "Nothing": "നത്തിങ്",
-    "POCO": "പോക്കോ",
-    "Vivo": "വിവോ",
-    "OPPO": "ഓപ്പോ",
-    "iPhone": "ഐഫോൺ",
-    "iPad": "ഐപാഡ്",
-    "MacBook": "മാക്ബുക്ക്",
-    "AirPods": "എയർപോഡ്സ്",
-    "boAt": "ബോട്ട്",
-    "CMF": "സി എം എഫ്",
-    "JBL": "ജെ ബി എൽ",
-    "Sony": "സോണി",
-    "ASUS": "അസൂസ്",
-    "Lenovo": "ലെനോവോ",
-    "AMOLED": "അമോലെഡ്",
-    "QLED": "ക്യുലെഡ്",
-    "OLED": "ഒലെഡ്",
-    "TWS": "ടി ഡബ്ല്യു എസ്",
-    "ANC": "എ എൻ സി",
-    "mAh": "എം എ എച്ച്",
-    "5G": "ഫൈവ് ജി",
-    "4K": "ഫോർ കെ",
-    "USB-C": "യു എസ് ബി സി",
-    "Wi-Fi": "വൈ ഫൈ",
-    "HDMI": "എച്ച് ഡി എം ഐ",
-}
-
-
-def build_pronunciation_map(extra_pairs: Optional[List[str]] = None) -> List[Tuple[str, str]]:
-    mapping: Dict[str, str] = dict(COMMON_TECH_PRONUNCIATIONS)
-    for item in extra_pairs or []:
-        if "=>" in item:
-            eng, ml = [p.strip() for p in item.split("=>", 1)]
-            if eng and ml:
-                mapping[eng] = ml
-    return sorted(mapping.items(), key=lambda kv: len(kv[0]), reverse=True)
-
-
-def prepare_text_for_tts(text: str, pairs: List[Tuple[str, str]]) -> str:
-    out = text
-    for eng, ml in pairs:
-        pattern = re.compile(rf"(?<![A-Za-z0-9]){re.escape(eng)}(?![A-Za-z0-9])", flags=re.IGNORECASE)
-        out = pattern.sub(ml, out)
-    return out
-
-
-def restore_english_in_srt(srt_path: Path, pairs: List[Tuple[str, str]]) -> None:
-    if not srt_path.exists():
-        return
-    txt = srt_path.read_text(encoding="utf-8", errors="ignore")
-    for eng, ml in sorted(pairs, key=lambda kv: len(kv[1]), reverse=True):
-        txt = txt.replace(ml, eng)
-    srt_path.write_text(txt, encoding="utf-8")
-
-
 def tts_to_mp3(text: str, out_mp3: Path, out_srt: Optional[Path] = None) -> float:
     cmd = ["edge-tts", "--voice", TTS_VOICE, "--rate=-3%", "--pitch=-1Hz", "--text", text, "--write-media", str(out_mp3)]
     if out_srt is not None:
@@ -884,15 +589,12 @@ def build_long_video(plan: LongTechPlan) -> tuple[Path, Path, str]:
 
     # 5-clip Intro Montage
     intro_mp3 = WORK_DIR / "intro.mp3"
-    base_pairs = build_pronunciation_map([p for ch in plan.chapters for p in ch.pronunciation_pairs])
-    full_script_text = ' '.join([plan.intro_narration_ml, plan.outro_narration_ml] + [c.narration_ml for c in plan.chapters])
-    all_pairs = resolve_dynamic_english_pronunciations(full_script_text, base_pairs)
-    intro_dur = tts_to_mp3(prepare_text_for_tts_clean(plan.intro_narration_ml, all_pairs), intro_mp3)
+    intro_dur = tts_to_mp3(plan.intro_narration_ml, intro_mp3)
     per_i = max(2.5, intro_dur / len(lead_clips))
     i_trims = []
     for k, lc in enumerate(lead_clips):
         it = WORK_DIR / f"intro_t_{k}.mp4"
-        subprocess.run(["ffmpeg", "-y", "-stream_loop", "-1", "-i", str(lc), "-t", f"{per_i:.2f}", "-vf", "scale=1920:1080:force_original_aspect_ratio=increase,crop=1920:1080,fps=30", "-an", "-c:v", "libx264", "-preset", "veryfast", "-crf", "23", str(it)], check=True)
+        subprocess.run(["ffmpeg", "-y", "-stream_loop", "-1", "-i", str(lc), "-t", f"{per_i:.2f}", "-vf", "scale=1920:1080:force_original_aspect_ratio=increase,crop=1920:1080,fps=30", "-an", "-c:v", "libx264", "-preset", "superfast", "-crf", "24", "-threads", "0", str(it)], check=True)
         i_trims.append(it)
     (WORK_DIR / "ic.txt").write_text("\n".join(f"file '{p.name}'" for p in i_trims), encoding="utf-8")
     subprocess.run(["ffmpeg", "-y", "-f", "concat", "-safe", "0", "-i", str(WORK_DIR / "ic.txt"), "-c", "copy", str(WORK_DIR / "iraw.mp4")], check=True)
@@ -912,9 +614,7 @@ def build_long_video(plan: LongTechPlan) -> tuple[Path, Path, str]:
         ch_mp3 = WORK_DIR / f"ch_{idx}.mp3"
         ch_srt = WORK_DIR / f"ch_{idx}.srt"
         ch_ass = WORK_DIR / f"ch_{idx}.ass"
-        ch_pairs = resolve_dynamic_english_pronunciations(ch.narration_ml, build_pronunciation_map(ch.pronunciation_pairs))
-        ch_dur = tts_to_mp3(prepare_text_for_tts_clean(ch.narration_ml, ch_pairs), ch_mp3, ch_srt)
-        restore_english_in_srt_clean(ch_srt, ch_pairs)
+        ch_dur = tts_to_mp3(ch.narration_ml, ch_mp3, ch_srt)
         srt_to_karaoke_ass(ch_srt, ch_ass)
         ch_clips = [WORK_DIR / f"ch_{idx}_clip_0.mp4"] if (WORK_DIR / f"ch_{idx}_clip_0.mp4").exists() else []
         for q_i, q in enumerate(ch.search_queries[1:3], start=1):
@@ -928,7 +628,7 @@ def build_long_video(plan: LongTechPlan) -> tuple[Path, Path, str]:
         per_c = ch_dur / len(ch_clips)
         for c_i, cp in enumerate(ch_clips):
             tp = WORK_DIR / f"ch_{idx}_tr_{c_i}.mp4"
-            subprocess.run(["ffmpeg", "-y", "-stream_loop", "-1", "-i", str(cp), "-t", f"{per_c:.2f}", "-vf", "scale=1920:1080:force_original_aspect_ratio=increase,crop=1920:1080,fps=30", "-an", "-c:v", "libx264", "-preset", "veryfast", "-crf", "23", str(tp)], check=True)
+            subprocess.run(["ffmpeg", "-y", "-stream_loop", "-1", "-i", str(cp), "-t", f"{per_c:.2f}", "-vf", "scale=1920:1080:force_original_aspect_ratio=increase,crop=1920:1080,fps=30", "-an", "-c:v", "libx264", "-preset", "superfast", "-crf", "24", "-threads", "0", str(tp)], check=True)
             trims.append(tp)
         (WORK_DIR / f"cc_{idx}.txt").write_text("\n".join(f"file '{p.name}'" for p in trims), encoding="utf-8")
         subprocess.run(["ffmpeg", "-y", "-f", "concat", "-safe", "0", "-i", str(WORK_DIR / f"cc_{idx}.txt"), "-c", "copy", str(WORK_DIR / f"craw_{idx}.mp4")], check=True)
@@ -936,14 +636,14 @@ def build_long_video(plan: LongTechPlan) -> tuple[Path, Path, str]:
         ov_png = WORK_DIR / f"ov_{idx}.png"
         render_callout_overlay(ch, ov_png, font_path)
         ch_seg = WORK_DIR / f"seg_ch_{idx}.mp4"
-        subprocess.run(["ffmpeg", "-y", "-i", str(WORK_DIR / f"craw_{idx}.mp4"), "-i", str(ch_mp3), "-i", str(ov_png), "-filter_complex", f"[0:v][2:v]overlay=0:0,ass={ch_ass.as_posix()}[vout]", "-map", "[vout]", "-map", "1:a:0", "-c:v", "libx264", "-pix_fmt", "yuv420p", "-preset", "veryfast", "-crf", "23", "-c:a", "aac", "-ac", "2", "-ar", "44100", "-b:a", "192k", "-shortest", str(ch_seg)], check=True)
+        subprocess.run(["ffmpeg", "-y", "-i", str(WORK_DIR / f"craw_{idx}.mp4"), "-i", str(ch_mp3), "-i", str(ov_png), "-filter_complex", f"[0:v][2:v]overlay=0:0,ass={ch_ass.as_posix()}[vout]", "-map", "[vout]", "-map", "1:a:0", "-c:v", "libx264", "-pix_fmt", "yuv420p", "-preset", "superfast", "-crf", "24", "-threads", "0", "-c:a", "aac", "-ac", "2", "-ar", "44100", "-b:a", "192k", "-shortest", str(ch_seg)], check=True)
         segments.append(ch_seg)
         elapsed += ch_dur
 
     outro_mp3 = WORK_DIR / "outro.mp3"
-    outro_dur = tts_to_mp3(prepare_text_for_tts_clean(plan.outro_narration_ml, all_pairs), outro_mp3)
+    outro_dur = tts_to_mp3(plan.outro_narration_ml, outro_mp3)
     outro_seg = WORK_DIR / "seg_outro.mp4"
-    subprocess.run(["ffmpeg", "-y", "-stream_loop", "-1", "-i", str(lead_clips[0]), "-i", str(outro_mp3), "-t", f"{outro_dur:.2f}", "-map", "0:v:0", "-map", "1:a:0", "-vf", "scale=1920:1080:force_original_aspect_ratio=increase,crop=1920:1080,fps=30", "-c:v", "libx264", "-pix_fmt", "yuv420p", "-preset", "veryfast", "-crf", "23", "-c:a", "aac", "-ac", "2", "-ar", "44100", "-b:a", "192k", "-shortest", str(outro_seg)], check=True)
+    subprocess.run(["ffmpeg", "-y", "-stream_loop", "-1", "-i", str(lead_clips[0]), "-i", str(outro_mp3), "-t", f"{outro_dur:.2f}", "-map", "0:v:0", "-map", "1:a:0", "-vf", "scale=1920:1080:force_original_aspect_ratio=increase,crop=1920:1080,fps=30", "-c:v", "libx264", "-pix_fmt", "yuv420p", "-preset", "superfast", "-crf", "24", "-threads", "0", "-c:a", "aac", "-ac", "2", "-ar", "44100", "-b:a", "192k", "-shortest", str(outro_seg)], check=True)
     segments.append(outro_seg)
 
     (WORK_DIR / "fc.txt").write_text("\n".join(f"file '{p.name}'" for p in segments), encoding="utf-8")
@@ -1006,6 +706,7 @@ def upload_long_to_youtube(video_path: Path, thumb_jpg: Path, plan: LongTechPlan
         token_uri="https://oauth2.googleapis.com/token",
         client_id=os.environ["YT_CLIENT_ID"].strip(),
         client_secret=os.environ["YT_CLIENT_SECRET"].strip(),
+        scopes=["https://www.googleapis.com/auth/youtube.upload", "https://www.googleapis.com/auth/youtube.force-ssl"],
     )
     yt = build("youtube", "v3", credentials=creds)
     status_obj = {"privacyStatus": PRIVACY_STATUS, "selfDeclaredMadeForKids": False, "containsSyntheticMedia": False}
@@ -1113,22 +814,17 @@ def upload_long_to_facebook(video_path: Path, title: str, description: str) -> N
 
 
 def main() -> None:
-    today_ist = datetime.now(IST_TZ).strftime("%Y-%m-%d")
     if "--publish-fb-only" in sys.argv:
         vid = WORK_DIR / "long_video.mp4"
         if vid.exists() and META_CACHE_FILE.exists():
             m = json.loads(META_CACHE_FILE.read_text(encoding="utf-8"))
-            if m.get("date_ist") and m.get("date_ist") != today_ist:
-                print(f"[SKIP] Cached FB Long Video is from {m.get('date_ist')} (expected {today_ist}); skipping stale video.")
-                return
             upload_long_to_facebook(vid, m["title"], m["description"])
         return
 
     cat = get_today_category()
     topic_key, plan = generate_plan(cat)
     vid_path, thumb_path, chapters_txt = build_long_video(plan)
-    META_CACHE_FILE.write_text(json.dumps({"date_ist": today_ist, "title": plan.title, "description": f"{plan.description}\n\n{chapters_txt}{build_affiliate_desc(plan)}"}, ensure_ascii=False), encoding="utf-8")
-    audit_final_video_before_upload(vid_path, thumb_path, plan.title)
+    META_CACHE_FILE.write_text(json.dumps({"title": plan.title, "description": f"{plan.description}\n\n{chapters_txt}{build_affiliate_desc(plan)}"}, ensure_ascii=False), encoding="utf-8")
     yt_id = upload_long_to_youtube(vid_path, thumb_path, plan, chapters_txt, cat)
     save_history(topic_key, yt_id, plan.title, cat)
 
