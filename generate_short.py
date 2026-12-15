@@ -116,36 +116,119 @@ CATEGORY_PREFERRED_ANIMATIONS = {
 # Phonetic pronunciation map for English tech terms in Malayalam TTS
 # (Display/subtitles keep proper English spelling; TTS receives natural phonetics)
 PHONETIC_MAP = {
+    # Brands & Series
+    "Xiaomi": "ഷയോമി",
+    "Redmi": "റെഡ്മി",
+    "Poco": "പോക്കോ",
+    "iQOO": "ഐക്യൂ",
+    "OnePlus": "വൺപ്ലസ്",
+    "Realme": "റിയൽമി",
+    "Samsung": "സാംസങ്",
+    "Galaxy": "ഗാലക്സി",
+    "Apple": "ആപ്പിൾ",
+    "iPhone": "ഐഫോൺ",
+    "iPad": "ഐപാഡ്",
+    "MacBook": "മാക്ബുക്ക്",
+    "Vivo": "വിവോ",
+    "Oppo": "ഒപ്പോ",
+    "Nothing": "നത്തിംഗ്",
+    "Motorola": "മോട്ടറോള",
+    "Moto": "മോട്ടോ",
+    "Google": "ഗൂഗിൾ",
+    "Pixel": "പിക്സൽ",
+    "Sony": "സോണി",
+    "JBL": "ജെബിഎൽ",
+    "boAt": "ബോട്ട്",
+    "Noise": "നോയ്സ്",
+    "Asus": "അസൂസ്",
+    "Lenovo": "ലെനോവോ",
+    "Acer": "ഏസർ",
+    "HP": "എച്ച്പി",
+    "Dell": "ഡെൽ",
+    "Anker": "ആങ്കർ",
+    "CMF": "സിഎംഎഫ്",
+    # Model Suffixes & Words
+    "Pro": "പ്രോ",
+    "Plus": "പ്ലസ്",
+    "Max": "മാക്സ്",
+    "Ultra": "അൾട്രാ",
+    "Mini": "മിനി",
+    "Lite": "ലൈറ്റ്",
+    "Air": "എയർ",
+    "Neo": "നിയോ",
+    "Note": "നോട്ട്",
+    "Edge": "എഡ്ജ്",
+    "Fold": "ഫോൾഡ്",
+    "Flip": "ഫ്ലിപ്പ്",
+    "Buds": "ബഡ്സ്",
+    "Watch": "വാച്ച്",
+    "Pad": "പാഡ്",
+    "Tab": "ടാബ്",
+    "Smart": "സ്മാർട്ട്",
+    # Tech Specs & Acronyms
     "Snapdragon": "സ്നാപ്ഡ്രാഗൺ",
     "MediaTek": "മീഡിയാടെക്",
     "Dimensity": "ഡൈമെൻസിറ്റി",
+    "Exynos": "എക്സിനോസ്",
     "AMOLED": "അമോലെഡ്",
     "OLED": "ഒലെഡ്",
+    "LCD": "എൽസിഡി",
     "LTPO": "എൽടിപിഒ",
+    "HDR": "എച്ച്ഡിആർ",
+    "FPS": "എഫ്പിഎസ്",
     "Hz": "ഹെർട്സ്",
-    "120Hz": "നൂറ്റിയിരുപത് ഹെർട്സ്",
     "144Hz": "നൂറ്റിനാല്പത്തിനാല് ഹെർട്സ്",
+    "120Hz": "നൂറ്റിയിരുപത് ഹെർട്സ്",
+    "90Hz": "തൊണ്ണൂറ് ഹെർട്സ്",
     "60Hz": "അറുപത് ഹെർട്സ്",
     "mAh": "എംഎഎച്ച്",
     "ANC": "എഎൻസി",
     "TWS": "ടിഡബ്ല്യുഎസ്",
     "USB-C": "യുഎസ്ബി സി",
+    "USB": "യുഎസ്ബി",
     "Bluetooth": "ബ്ലൂടൂത്ത്",
     "Wi-Fi": "വൈഫൈ",
     "OIS": "ഒഐഎസ്",
     "EIS": "ഇഐഎസ്",
     "4K": "ഫോർ കെ",
+    "8K": "എയ്റ്റ് കെ",
     "5G": "ഫൈവ് ജി",
+    "4G": "ഫോർ ജി",
+    "AI": "എഐ",
+    "OS": "ഒഎസ്",
+    "UI": "യുഐ",
+    "RAM": "റാം",
+    "ROM": "റോം",
+    "SSD": "എസ്എസ്ഡി",
+    "CPU": "സിപിയു",
+    "GPU": "ജിപിയു",
     "IP68": "ഐപി സിക്സ്റ്റി എയിറ്റ്",
+    "IP69": "ഐപി സിക്സ്റ്റി നയൻ",
     "IP54": "ഐപി ഫിഫ്റ്റി ഫോർ",
     "Dolby": "ഡോൾബി",
     "Atmos": "അറ്റ്മോസ്",
+    "LDAC": "എൽഡാക്",
     "Zoom": "സൂം",
     "Periscope": "പെരിസ്കോപ്പ്",
     "Telephoto": "ടെലിഫോട്ടോ",
     "Ultrawide": "അൾട്രാവൈഡ്",
     "Refresh Rate": "റിഫ്രഷ് റേറ്റ്",
+    "Active Noise Cancellation": "ആക്ടീവ് നോയിസ് ക്യാൻസലേഷൻ",
+    "Dual Drivers": "ഡ്യുവൽ ഡ്രൈവേഴ്സ്",
+    "Quick Look": "ക്വിക്ക് ലുക്ക്",
+    "Display": "ഡിസ്പ്ലേ",
+    "Camera": "ക്യാമറ",
+    "Battery": "ബാറ്ററി",
+    "LINK": "ലിങ്ക്",
     "Gadget Pulse Malayalam": "ഗാഡ്ജറ്റ് പൾസ് മലയാളം",
+}
+
+LATIN_LETTER_PHONETIC = {
+    "A": "എ", "B": "ബി", "C": "സി", "D": "ഡി", "E": "ഇ", "F": "എഫ്",
+    "G": "ജി", "H": "എച്ച്", "I": "ഐ", "J": "ജെ", "K": "കെ", "L": "എൽ",
+    "M": "എം", "N": "എൻ", "O": "ഒ", "P": "പി", "Q": "ക്യൂ", "R": "ആർ",
+    "S": "എസ്", "T": "ടി", "U": "യു", "V": "വി", "W": "ഡബ്ല്യു", "X": "എക്സ്",
+    "Y": "വൈ", "Z": "ഇസഡ്",
 }
 
 # ---------------------------------------------------------------------------
@@ -927,10 +1010,84 @@ def render_photo_or_minimal_clip(
 # ---------------------------------------------------------------------------
 # TTS & Subtitles (Malayalam Voiceover with Phonetic Mapping)
 # ---------------------------------------------------------------------------
-def prepare_text_for_tts(text: str) -> str:
+def resolve_dynamic_english_pronunciations(texts: List[str], api_key: str) -> Dict[str, str]:
+    """
+    Finds any Latin/English tokens not already covered by PHONETIC_MAP and asks Gemini
+    for their natural Malayalam phonetic spelling so edge-tts (ml-IN-MidhunNeural)
+    pronounces mixed English+Malayalam words accurately without garbling.
+    """
+    dynamic_map: Dict[str, str] = {}
+    if not api_key or genai is None:
+        return dynamic_map
+
+    known_lower = {k.lower() for k in PHONETIC_MAP}
+    tokens = set()
+    for t in texts:
+        for tok in re.findall(r"[A-Za-z][A-Za-z0-9\-\.]*", t):
+            if tok.lower() not in known_lower and len(tok) >= 2:
+                tokens.add(tok)
+    if not tokens:
+        return dynamic_map
+
+    try:
+        client = genai.Client(api_key=api_key)
+        prompt = (
+            "Convert each English/brand/model word below into natural Malayalam phonetic script "
+            "exactly as a Malayalam tech YouTuber pronounces it (e.g. Xiaomi -> ഷയോമി, Pro -> പ്രോ, "
+            "13R -> തേർട്ടീൻ ആർ). Return ONLY a JSON object mapping original word -> Malayalam phonetic string.\n"
+            f"Words: {sorted(tokens)}"
+        )
+        for model in GEMINI_MODEL_CANDIDATES:
+            try:
+                r = client.models.generate_content(
+                    model=model,
+                    contents=prompt,
+                    config=types.GenerateContentConfig(response_mime_type="application/json"),
+                )
+                parsed = json.loads(r.text or "{}")
+                if isinstance(parsed, dict):
+                    for k, v in parsed.items():
+                        if isinstance(k, str) and isinstance(v, str) and v.strip():
+                            dynamic_map[k] = v.strip()
+                    break
+            except Exception:
+                continue
+    except Exception:
+        pass
+    return dynamic_map
+
+
+def prepare_text_for_tts(text: str, extra_map: Optional[Dict[str, str]] = None) -> str:
+    """
+    Converts English/brand/model names and alphanumeric codes into clean Malayalam
+    phonetics for edge-tts (ml-IN-MidhunNeural) ONLY. On-screen subtitles keep
+    the original English/Malayalam text untouched.
+    """
     out = text
-    for eng, ml_phonetic in sorted(PHONETIC_MAP.items(), key=lambda x: -len(x[0])):
+    combined = dict(PHONETIC_MAP)
+    if extra_map:
+        combined.update(extra_map)
+
+    for eng, ml_phonetic in sorted(combined.items(), key=lambda x: -len(x[0])):
         out = re.sub(rf"\b{re.escape(eng)}\b", ml_phonetic, out, flags=re.IGNORECASE)
+
+    # Handle alphanumeric model codes like 13R, 14T, S25 -> "13 ആർ", "14 ടി", "എസ് 25"
+    def _split_alnum(m: re.Match) -> str:
+        tok = m.group(0)
+        parts = re.findall(r"[A-Za-z]+|[0-9]+", tok)
+        converted = []
+        for p in parts:
+            if p.isdigit():
+                converted.append(p)
+            elif p.lower() in {k.lower(): v for k, v in combined.items()}:
+                converted.append(next(v for k, v in combined.items() if k.lower() == p.lower()))
+            elif len(p) <= 3 and p.isupper():
+                converted.append(" ".join(LATIN_LETTER_PHONETIC.get(ch, ch) for ch in p))
+            else:
+                converted.append(p)
+        return " ".join(converted)
+
+    out = re.sub(r"\b(?:[A-Za-z]+[0-9]+[A-Za-z0-9]*|[0-9]+[A-Za-z]+)\b", _split_alnum, out)
     return out
 
 
@@ -1095,8 +1252,9 @@ def build_short_video(
     cursor = 0.0
     photo_idx = 0
 
+    dynamic_pron_map = resolve_dynamic_english_pronunciations([s.narration_ml for s in scenes], api_key)
     for sc in scenes:
-        tts_text = prepare_text_for_tts(sc.narration_ml)
+        tts_text = prepare_text_for_tts(sc.narration_ml, extra_map=dynamic_pron_map)
         mp3_path = out_dir / f"scene_{sc.scene_id}.mp3"
         asyncio.run(_synth_tts(tts_text, voice, mp3_path))
         dur = get_audio_duration(mp3_path) + 0.20
