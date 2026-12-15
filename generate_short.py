@@ -840,13 +840,11 @@ def render_photo_or_minimal_clip(
     if photo_path and photo_path.exists():
         with Image.open(photo_path) as im:
             im = im.convert("RGB")
-            # Ambient blurred color-matched background from the real photo
             bg_blur = im.resize((W, H), Image.Resampling.BILINEAR).filter(ImageFilter.GaussianBlur(28))
             bg_blur = ImageEnhance.Brightness(bg_blur).enhance(0.28)
             canvas = bg_blur.copy()
 
             if style_variant == "ambient_blur_focus":
-                # Moody blurred product backdrop + crisp centered keyword focus (no card box)
                 draw = ImageDraw.Draw(canvas)
                 if headline:
                     font_h = load_font(54, prefer_malayalam=False, bold=True)
@@ -860,13 +858,12 @@ def render_photo_or_minimal_clip(
                         ty += 68
                 vf = f"zoompan=z='min(zoom+0.0005,1.05)':d={frames}:x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':s={W}x{H}:fps={FPS}"
             elif style_variant == "detail_pan":
-                # Tighter product framing with slow horizontal pan across the real product
                 scale = min((W - 60) / im.width, (H - 520) / im.height)
                 nw, nh = int(im.width * scale), int(im.height * scale)
                 resized = im.resize((nw, nh), Image.Resampling.LANCZOS)
                 canvas.paste(resized, ((W - nw) // 2, int(H * 0.43) - nh // 2))
                 vf = f"zoompan=z='1.14':d={frames}:x='(iw-iw/zoom)*(on/{frames})':y='ih/2-(ih/zoom/2)':s={W}x{H}:fps={FPS}"
-            else:  # hero_zoom
+            else:
                 scale = min((W - 140) / im.width, (H - 680) / im.height)
                 nw, nh = int(im.width * scale), int(im.height * scale)
                 resized = im.resize((nw, nh), Image.Resampling.LANCZOS)
@@ -887,21 +884,18 @@ def render_photo_or_minimal_clip(
         )
         return out_mp4
 
-    # High-craft kinetic motion-graphics backdrop (aurora mesh glow, parallax bokeh,
-    # animated audio-pulse bars, and eased slide-up typography with numeric accenting)
+    # High-craft kinetic motion-graphics backdrop
     font_hero_num = load_font(86, prefer_malayalam=False, bold=True)
     font_h = load_font(56, prefer_malayalam=False, bold=True)
     font_pill = load_font(24, prefer_malayalam=False, bold=True)
     font_tag = load_font(22, prefer_malayalam=False, bold=True)
 
     raw_text = (headline or "Gadget Highlight").strip()[:70]
-    # Extract a hero numeric/spec token if present (e.g., 120Hz, 6000mAh, 50MP, 80W, 50dB)
     hero_match = re.search(r"\b\d+(?:\.\d+)?(?:Hz|mAh|MP|W|dB|GB|TB|mm|x|K|%)\b", raw_text, re.IGNORECASE)
     hero_token = hero_match.group(0) if hero_match else ""
     rest_text = raw_text.replace(hero_token, "").strip(" •-+|") if hero_token else raw_text
     lines = textwrap.wrap(rest_text or raw_text, width=22)[:3]
 
-    # Deterministic floating bokeh particles
     rng = random.Random(hash(raw_text) & 0xFFFFFFFF)
     particles = [
         (rng.randint(80, W - 80), rng.randint(200, H - 300), rng.randint(6, 18), rng.uniform(0.5, 1.4), rng.choice([(56, 189, 248), (168, 85, 247), (250, 204, 21)]))
@@ -917,7 +911,6 @@ def render_photo_or_minimal_clip(
     ]
     proc = subprocess.Popen(cmd, stdin=subprocess.PIPE, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 
-    # Pre-render soft aurora mesh glow layer at 1/4 res for fast, buttery-smooth gradients
     lw, lh = W // 4, H // 4
     base_rgb = np.zeros((lh, lw, 3), dtype=np.float32)
     yy, xx = np.mgrid[0:lh, 0:lw]
@@ -927,9 +920,8 @@ def render_photo_or_minimal_clip(
 
     for f_idx in range(frames):
         p = f_idx / max(frames - 1, 1)
-        ease_in = 1.0 - (1.0 - min(1.0, p / 0.35)) ** 3  # snappy cubic ease-in
+        ease_in = 1.0 - (1.0 - min(1.0, p / 0.35)) ** 3
 
-        # Drifting dual-color aurora blobs
         c1x = lw * (0.25 + 0.45 * (0.5 - 0.5 * math.cos(p * math.pi)))
         c1y = lh * (0.32 + 0.10 * math.sin(p * 2 * math.pi))
         d1 = np.exp(-((xx - c1x) ** 2 + (yy - c1y) ** 2) / (2 * (lw * 0.38) ** 2))
@@ -947,18 +939,15 @@ def render_photo_or_minimal_clip(
         frame = glow_img.convert("RGBA")
         draw = ImageDraw.Draw(frame, "RGBA")
 
-        # Subtle diagonal tech grid lines
         for offset in range(-H, W + H, 140):
             shift = int(p * 70)
             draw.line([(offset + shift, 0), (offset + shift - H // 3, H)], fill=(148, 163, 184, 16), width=2)
 
-        # Floating parallax bokeh particles
         for px0, py0, prad, pspeed, pcol in particles:
             py_cur = int((py0 - p * 220 * pspeed) % H)
             alpha = int(45 + 35 * math.sin(p * 4 * math.pi + px0))
             draw.ellipse([px0 - prad, py_cur - prad, px0 + prad, py_cur + prad], fill=(pcol[0], pcol[1], pcol[2], alpha))
 
-        # Top glass pill label
         pill_txt = "TECH HIGHLIGHT"
         pb = draw.textbbox((0, 0), pill_txt, font=font_pill)
         pw = (pb[2] - pb[0]) + 44
@@ -967,7 +956,6 @@ def render_photo_or_minimal_clip(
         draw.rounded_rectangle([px_l, py_t, px_l + pw, py_t + 46], radius=23, fill=(30, 41, 59, 190), outline=(56, 189, 248, 210), width=2)
         draw.text((px_l + 22, py_t + 9), pill_txt, font=font_pill, fill=(125, 211, 252, int(255 * ease_in)))
 
-        # Hero numeric metric (if present) with bright amber/cyan pop
         ty = int(H * 0.34 + (1.0 - ease_in) * 36)
         if hero_token:
             hb = draw.textbbox((0, 0), hero_token, font=font_hero_num)
@@ -976,7 +964,6 @@ def render_photo_or_minimal_clip(
             draw.text((hx, ty), hero_token, font=font_hero_num, fill=(250, 204, 21, int(255 * ease_in)))
             ty += 108
 
-        # Crisp kinetic text lines
         for i, line in enumerate(lines):
             lb = draw.textbbox((0, 0), line, font=font_h)
             tx = (W - (lb[2] - lb[0])) // 2
@@ -984,7 +971,6 @@ def render_photo_or_minimal_clip(
             draw.text((tx, ty), line, font=font_h, fill=(248, 250, 252, int(255 * ease_in)))
             ty += 70
 
-        # Animated audio-pulse equalizer bars below text (gives lively rhythm!)
         eq_y = int(H * 0.60)
         num_bars = 15
         bar_gap = 18
@@ -995,7 +981,6 @@ def render_photo_or_minimal_clip(
             bx = eq_x0 + bi * (10 + bar_gap)
             draw.rounded_rectangle([bx, eq_y - bh // 2, bx + 10, eq_y + bh // 2], radius=5, fill=(56, 189, 248, 210))
 
-        # Subtle channel watermark
         tag = "GADGET PULSE MALAYALAM"
         tb = draw.textbbox((0, 0), tag, font=font_tag)
         draw.text(((W - (tb[2] - tb[0])) // 2, int(H * 0.65)), tag, font=font_tag, fill=(148, 163, 184, 185))
@@ -1011,11 +996,6 @@ def render_photo_or_minimal_clip(
 # TTS & Subtitles (Malayalam Voiceover with Phonetic Mapping)
 # ---------------------------------------------------------------------------
 def resolve_dynamic_english_pronunciations(texts: List[str], api_key: str) -> Dict[str, str]:
-    """
-    Finds any Latin/English tokens not already covered by PHONETIC_MAP and asks Gemini
-    for their natural Malayalam phonetic spelling so edge-tts (ml-IN-MidhunNeural)
-    pronounces mixed English+Malayalam words accurately without garbling.
-    """
     dynamic_map: Dict[str, str] = {}
     if not api_key or genai is None:
         return dynamic_map
@@ -1058,11 +1038,6 @@ def resolve_dynamic_english_pronunciations(texts: List[str], api_key: str) -> Di
 
 
 def prepare_text_for_tts(text: str, extra_map: Optional[Dict[str, str]] = None) -> str:
-    """
-    Converts English/brand/model names and alphanumeric codes into clean Malayalam
-    phonetics for edge-tts (ml-IN-MidhunNeural) ONLY. On-screen subtitles keep
-    the original English/Malayalam text untouched.
-    """
     out = text
     combined = dict(PHONETIC_MAP)
     if extra_map:
@@ -1071,7 +1046,6 @@ def prepare_text_for_tts(text: str, extra_map: Optional[Dict[str, str]] = None) 
     for eng, ml_phonetic in sorted(combined.items(), key=lambda x: -len(x[0])):
         out = re.sub(rf"\b{re.escape(eng)}\b", ml_phonetic, out, flags=re.IGNORECASE)
 
-    # Handle alphanumeric model codes like 13R, 14T, S25 -> "13 ആർ", "14 ടി", "എസ് 25"
     def _split_alnum(m: re.Match) -> str:
         tok = m.group(0)
         parts = re.findall(r"[A-Za-z]+|[0-9]+", tok)
@@ -1234,18 +1208,13 @@ def build_short_video(
     voice = os.getenv("TTS_VOICE", "ml-IN-MidhunNeural")
     api_key = os.getenv("GEMINI_API_KEY", "").strip()
 
-    # 1. Fetch & safety-check real product photos
     photos = fetch_product_photos(plan.brand, plan.gadget_name, out_dir / "photos", max_photos=2)
     safe_photos = [p for p in photos if verify_image_family_safe(p, api_key)]
 
-    # 2. Choose distinct animation mechanism (Requirement 5)
     suggested = next((s.suggested_animation for s in plan.scenes if s.suggested_animation in ANIMATION_TYPES), "none")
     chosen_anim = choose_distinct_animation(plan.category, suggested, used_anims)
-
-    # 3. Apply Price Merging + 1-of-3 Spec Animation Pacing (Requirements 1, 3, 4)
     scenes, price_badges = apply_pacing_and_price_rules(plan, len(safe_photos), chosen_anim)
 
-    # 4. Generate TTS per scene & render scene clips
     clip_paths: List[Path] = []
     sub_segments: List[dict] = []
     audio_parts: List[Path] = []
@@ -1275,15 +1244,12 @@ def build_short_video(
             render_photo_or_minimal_clip(p_use, dur, sc.subtitle_text, raw_clip, style_variant="hero_zoom")
             photo_idx += 1
         else:
-            # Voice+subtitle-only or outro: reuse real photo with varied framing (detail_pan / ambient_blur_focus)
-            # if available, otherwise animated kinetic spotlight (never blank/boring!)
             fallback_photo = safe_photos[photo_idx % len(safe_photos)] if safe_photos else None
             variant = "ambient_blur_focus" if (sc.role == "outro" or photo_idx % 2 == 1) else "detail_pan"
             render_photo_or_minimal_clip(fallback_photo, dur, sc.subtitle_text, raw_clip, style_variant=variant)
             if fallback_photo:
                 photo_idx += 1
 
-        # Overlay top-corner Price Badge if present on this scene (Requirement 3)
         final_clip = raw_clip
         if sc.scene_id in price_badges:
             pb = price_badges[sc.scene_id]
@@ -1306,7 +1272,6 @@ def build_short_video(
         sub_segments.append({"start": cursor, "end": cursor + dur - 0.1, "subtitle": sc.subtitle_text})
         cursor += dur
 
-    # 5. Concat video & audio, burn ASS subtitles
     concat_vid_txt = out_dir / "concat_v.txt"
     concat_vid_txt.write_text("\n".join(f"file '{p.resolve()}'" for p in clip_paths), encoding="utf-8")
     merged_video = out_dir / "merged_video.mp4"
@@ -1341,7 +1306,6 @@ def build_short_video(
     final_meta_mp4 = out_dir / "final_short_meta.mp4"
     shutil.copy2(final_mp4, final_meta_mp4)
 
-    # Thumbnail
     thumb_path = out_dir / "thumbnail.jpg"
     subprocess.run(
         ["ffmpeg", "-y", "-i", str(final_mp4), "-ss", "00:00:01.0", "-vframes", "1", str(thumb_path)],
@@ -1419,20 +1383,48 @@ def publish_ig_only() -> None:
     token = os.environ["META_ACCESS_TOKEN"]
     ig_id = os.environ["IG_USER_ID"]
     video_url = os.environ["IG_PUBLIC_VIDEO_URL"]
+    thumb_url = os.getenv("IG_PUBLIC_THUMB_URL", "").strip()
+
+    ig_data = {
+        "media_type": "REELS",
+        "video_url": video_url,
+        "caption": meta["reels_caption"],
+        "share_to_feed": "true",
+        "access_token": token,
+    }
+    if thumb_url:
+        ig_data["cover_url"] = thumb_url
+
     r = requests.post(
         f"https://graph.facebook.com/v21.0/{ig_id}/media",
-        data={"media_type": "REELS", "video_url": video_url, "caption": meta["reels_caption"], "access_token": token},
+        data=ig_data,
         timeout=30,
     ).json()
     cid = r.get("id")
     if not cid:
         raise RuntimeError(f"IG container failed: {r}")
-    time.sleep(20)
+
+    for _ in range(20):
+        time.sleep(10)
+        st = requests.get(
+            f"https://graph.facebook.com/v21.0/{cid}",
+            params={"fields": "status_code,status", "access_token": token},
+            timeout=20,
+        ).json()
+        code = st.get("status_code")
+        print(f"[IG] Container status: {code}")
+        if code == "FINISHED":
+            break
+        if code in ("ERROR", "EXPIRED"):
+            raise RuntimeError(f"IG container processing failed: {st}")
+
     pub = requests.post(
         f"https://graph.facebook.com/v21.0/{ig_id}/media_publish",
         data={"creation_id": cid, "access_token": token},
         timeout=30,
     ).json()
+    if not pub.get("id"):
+        raise RuntimeError(f"IG media_publish failed: {pub}")
     print(f"[IG] Published Reel: {pub}")
 
 
@@ -1449,7 +1441,6 @@ def publish_fb_only() -> None:
         return
     raw_token = os.environ["META_ACCESS_TOKEN"]
     page_id = os.environ["FB_PAGE_ID"]
-    # Resolve Page-specific Access Token if META_ACCESS_TOKEN is a User/System User token
     token = raw_token
     try:
         pt_resp = requests.get(
@@ -1522,7 +1513,6 @@ def main() -> None:
         print("[DRY-RUN SAMPLE PAIR] Done. No videos were published.")
         return
 
-    # Standard daily build (or single --dry-run)
     cat_idx = datetime.now(IST).timetuple().tm_yday % len(CATEGORIES)
     category = CATEGORIES[cat_idx]
     plan = generate_gadget_plan(category, used_topics, os.getenv("GEMINI_API_KEY", "").strip())
