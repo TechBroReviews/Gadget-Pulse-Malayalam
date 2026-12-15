@@ -18,5 +18,10 @@
     "date_ist": "2026-12-14",
     "gadget": "CMF Buds Pro 2",
     "animation_type": "audio_waveform_anc"
+  },
+  {
+    "date_ist": "2026-12-15",
+    "gadget": "Xiaomi Smart Air Purifier 4",
+    "animation_type": "airflow_thermal_flow"
   }
 ]
