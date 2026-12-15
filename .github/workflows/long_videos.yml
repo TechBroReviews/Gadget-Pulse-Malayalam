@@ -35,7 +35,7 @@ jobs:
   build-long-video:
     if: github.event.schedule == '13 14 * * 1,3,6' || github.event.inputs.action_mode == 'full_743pm_build'
     runs-on: ubuntu-latest
-    timeout-minutes: 35
+    timeout-minutes: 60
 
     steps:
       - name: Checkout repository
@@ -109,10 +109,9 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           mkdir -p build_long
-          TODAY_UTC=$(date -u +%Y-%m-%d)
-          for RID in $(gh run list --workflow="long_videos.yml" --status=success --limit=10 --json databaseId,createdAt -q ".[] | select(.createdAt | startswith(\"$TODAY_UTC\")) | .databaseId"); do
+          for RID in $(gh run list --workflow="long_videos.yml" --status=success --limit=10 --json databaseId -q '.[].databaseId'); do
             if gh run download "$RID" --name gadget-long-video-fb-handoff --dir build_long 2>/dev/null; then
-              echo "Downloaded today's gadget-long-video-fb-handoff from run $RID"
+              echo "Downloaded gadget-long-video-fb-handoff from run $RID"
               break
             fi
           done
