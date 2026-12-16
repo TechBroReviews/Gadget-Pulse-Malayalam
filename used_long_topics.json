@@ -14,14 +14,10 @@
     "kerala_tech_updates_smart_devices_tvs_homeview_2025",
     "kerala_tech_gadgets_launch_pulse",
     "kerala_tech_gadget_updates_festival_launches",
-    "indian_tech_headlines_hisense_apple_lg_samsung_2026"
+    "indian_tech_headlines_hisense_apple_lg_samsung_2026",
+    "october-2024-india-tech-roundup"
   ],
   "episodes": [
-    {
-      "id": "4j0kYouuUyk",
-      "title": "നിത്യജീവിതത്തിന് ഉപകാരപ്പെടുന്ന 5 Gadgets | Top 5 Everyday Useful Tech 2024",
-      "category": "top5_budget"
-    },
     {
       "id": "usoDLb17Gck",
       "title": "ഇന്ത്യയിലെ സ്മാർട്ട് ടിവി വിപണി മാറുന്നു! പുതിയ ഗാഡ്ജറ്റ് വിശേഷങ്ങൾ | Gadget Pulse",
@@ -90,6 +86,11 @@
     {
       "id": "qHOLwc2yJlI",
       "title": "ഈ മാസം ഇന്ത്യയിലെ ഞെട്ടിക്കുന്ന ടെക് വിശേഷങ്ങൾ | Gadget Pulse Malayalam",
+      "category": "top5_budget"
+    },
+    {
+      "id": "Pi0aqdlQwSI",
+      "title": "ഇന്ത്യയിൽ പുതിയ TV-കൾ വരുന്നു! Top 5 Tech News Updates",
       "category": "top5_budget"
     }
   ]
