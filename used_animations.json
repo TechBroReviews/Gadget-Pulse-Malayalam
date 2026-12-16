@@ -28,5 +28,10 @@
     "date_ist": "2026-12-15",
     "gadget": "Atomberg Renesa Smart BLDC Ceiling Fan",
     "animation_type": "battery_charge_curve"
+  },
+  {
+    "date_ist": "2026-12-16",
+    "gadget": "Samsung Galaxy Watch 7",
+    "animation_type": "refresh_rate_motion"
   }
 ]
