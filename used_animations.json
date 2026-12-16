@@ -33,5 +33,10 @@
     "date_ist": "2026-12-16",
     "gadget": "Samsung Galaxy Watch 7",
     "animation_type": "refresh_rate_motion"
+  },
+  {
+    "date_ist": "2026-12-17",
+    "gadget": "Nothing Phone (2a)",
+    "animation_type": "zoom_crop_sim"
   }
 ]
