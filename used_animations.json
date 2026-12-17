@@ -38,5 +38,10 @@
     "date_ist": "2026-12-17",
     "gadget": "Nothing Phone (2a)",
     "animation_type": "zoom_crop_sim"
+  },
+  {
+    "date_ist": "2026-12-18",
+    "gadget": "Realme Buds Air 6 Pro",
+    "animation_type": "audio_waveform_anc"
   }
 ]
