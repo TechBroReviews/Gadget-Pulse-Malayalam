@@ -43,5 +43,10 @@
     "date_ist": "2026-12-18",
     "gadget": "Realme Buds Air 6 Pro",
     "animation_type": "audio_waveform_anc"
+  },
+  {
+    "date_ist": "2026-12-18",
+    "gadget": "OnePlus Buds 3",
+    "animation_type": "battery_charge_curve"
   }
 ]
