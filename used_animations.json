@@ -53,5 +53,10 @@
     "date_ist": "2026-12-19",
     "gadget": "Qubo Smart Door Lock Essential",
     "animation_type": "refresh_rate_motion"
+  },
+  {
+    "date_ist": "2026-12-20",
+    "gadget": "Apple Watch Series 10",
+    "animation_type": "thickness_profile_cmp"
   }
 ]
