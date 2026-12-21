@@ -58,5 +58,10 @@
     "date_ist": "2026-12-20",
     "gadget": "Apple Watch Series 10",
     "animation_type": "thickness_profile_cmp"
+  },
+  {
+    "date_ist": "2026-12-22",
+    "gadget": "OPPO Enco Air4 Pro",
+    "animation_type": "audio_waveform_anc"
   }
 ]
