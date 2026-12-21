@@ -16,14 +16,10 @@
     "kerala_tech_gadget_updates_festival_launches",
     "indian_tech_headlines_hisense_apple_lg_samsung_2026",
     "october-2024-india-tech-roundup",
-    "indian-tv-market-updates-2024"
+    "indian-tv-market-updates-2024",
+    "indian_smart_device_tv_festival_deals_2026"
   ],
   "episodes": [
-    {
-      "id": "kjZ4KDn5UNg",
-      "title": "പുതിയ 4K QLED & Mini-LED TVs വിപണിയിൽ! വിലയും വിശേഷങ്ങളും | Gadget Pulse",
-      "category": "top5_budget"
-    },
     {
       "id": "ZMnzW74eekE",
       "title": "സ്മാർട്ട് ടിവി വാങ്ങാൻ പോവുകയാണോ? Top 5 Smart TVs & Tech Updates!",
@@ -93,6 +89,11 @@
       "id": "L98XwL3GPo8",
       "title": "പുതിയ ടിവി വാങ്ങാൻ പ്ലാനുണ്ടോ? ഇന്ത്യയിലെ ലേറ്റസ്റ്റ് ടിവി വിശേഷങ്ങൾ! | Tech Updates",
       "category": "weekly_launches"
+    },
+    {
+      "id": "cCAd65lgy6U",
+      "title": "ഞെട്ടിക്കുന്ന വിലക്കുറവ്! പുതിയ സ്മാർട്ട് ടിവികളും ഗാഡ്ജറ്റുകളും | Gadget Pulse Malayalam",
+      "category": "top5_budget"
     }
   ]
 }
