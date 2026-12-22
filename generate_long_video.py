@@ -560,8 +560,18 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
     ass_path.write_text(header + "\n".join(ev_lines) + "\n", encoding="utf-8")
 
 
+_TTS_DASH_RE = re.compile(r"[\u002D\u2010\u2011\u2012\u2013\u2014\u2015\u2212\uFE58\uFE63\uFF0D]+")
+
+
+def strip_tts_hyphens(text: str) -> str:
+    """Replace hyphens, en/em dashes, and minus signs with spaces so edge-tts never reads them as 'കുറിക്കുക'."""
+    cleaned = _TTS_DASH_RE.sub(" ", text)
+    return re.sub(r"\s+", " ", cleaned).strip()
+
+
 def tts_to_mp3(text: str, out_mp3: Path, out_srt: Optional[Path] = None) -> float:
-    cmd = ["edge-tts", "--voice", TTS_VOICE, "--rate=-3%", "--pitch=-1Hz", "--text", text, "--write-media", str(out_mp3)]
+    safe_text = strip_tts_hyphens(text)
+    cmd = ["edge-tts", "--voice", TTS_VOICE, "--rate=-3%", "--pitch=-1Hz", "--text", safe_text, "--write-media", str(out_mp3)]
     if out_srt is not None:
         cmd.extend(["--write-subtitles", str(out_srt)])
     subprocess.run(cmd, check=True)

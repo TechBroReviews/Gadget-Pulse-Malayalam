@@ -1037,6 +1037,15 @@ def resolve_dynamic_english_pronunciations(texts: List[str], api_key: str) -> Di
     return dynamic_map
 
 
+_TTS_DASH_RE = re.compile(r"[\u002D\u2010\u2011\u2012\u2013\u2014\u2015\u2212\uFE58\uFE63\uFF0D]+")
+
+
+def strip_tts_hyphens(text: str) -> str:
+    """Replace hyphens, en/em dashes, and minus signs with spaces so edge-tts never reads them as 'കുറിക്കുക'."""
+    cleaned = _TTS_DASH_RE.sub(" ", text)
+    return re.sub(r"\s+", " ", cleaned).strip()
+
+
 def prepare_text_for_tts(text: str, extra_map: Optional[Dict[str, str]] = None) -> str:
     out = text
     combined = dict(PHONETIC_MAP)
@@ -1062,11 +1071,11 @@ def prepare_text_for_tts(text: str, extra_map: Optional[Dict[str, str]] = None) 
         return " ".join(converted)
 
     out = re.sub(r"\b(?:[A-Za-z]+[0-9]+[A-Za-z0-9]*|[0-9]+[A-Za-z]+)\b", _split_alnum, out)
-    return out
+    return strip_tts_hyphens(out)
 
 
 async def _synth_tts(text: str, voice: str, out_mp3: Path) -> None:
-    comm = edge_tts.Communicate(text, voice=voice, rate="+8%")
+    comm = edge_tts.Communicate(strip_tts_hyphens(text), voice=voice, rate="+8%")
     await comm.save(str(out_mp3))
 
 
