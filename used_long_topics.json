@@ -17,14 +17,10 @@
     "indian_tech_headlines_hisense_apple_lg_samsung_2026",
     "october-2024-india-tech-roundup",
     "indian-tv-market-updates-2024",
-    "indian_smart_device_tv_festival_deals_2026"
+    "indian_smart_device_tv_festival_deals_2026",
+    "indian_gadget_festivals_and_new_launches_2026"
   ],
   "episodes": [
-    {
-      "id": "ZMnzW74eekE",
-      "title": "സ്മാർട്ട് ടിവി വാങ്ങാൻ പോവുകയാണോ? Top 5 Smart TVs & Tech Updates!",
-      "category": "top5_budget"
-    },
     {
       "id": "PmDGVeKBLvE",
       "title": "വീട് സ്മാർട്ട് ആക്കാം! Top 5 Budget Smart Home Gadgets in Malayalam",
@@ -93,6 +89,11 @@
     {
       "id": "cCAd65lgy6U",
       "title": "ഞെട്ടിക്കുന്ന വിലക്കുറവ്! പുതിയ സ്മാർട്ട് ടിവികളും ഗാഡ്ജറ്റുകളും | Gadget Pulse Malayalam",
+      "category": "top5_budget"
+    },
+    {
+      "id": "WHMY0RPcdwc",
+      "title": "ഇന്ത്യയിലെ പുതിയ ഗാഡ്ജറ്റുകളും വിലക്കുറവും! Gadget Pulse Malayalam",
       "category": "top5_budget"
     }
   ]
