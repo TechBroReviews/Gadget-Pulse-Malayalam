@@ -68,5 +68,10 @@
     "date_ist": "2026-12-23",
     "gadget": "TP-Link Tapo C210 Smart Wi-Fi Camera",
     "animation_type": "zoom_crop_sim"
+  },
+  {
+    "date_ist": "2026-12-24",
+    "gadget": "Apple MacBook Air M3",
+    "animation_type": "refresh_rate_motion"
   }
 ]
