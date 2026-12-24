@@ -73,5 +73,10 @@
     "date_ist": "2026-12-24",
     "gadget": "Apple MacBook Air M3",
     "animation_type": "refresh_rate_motion"
+  },
+  {
+    "date_ist": "2026-12-25",
+    "gadget": "OnePlus Nord 4 5G",
+    "animation_type": "thickness_profile_cmp"
   }
 ]
