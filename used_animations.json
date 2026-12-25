@@ -78,5 +78,10 @@
     "date_ist": "2026-12-25",
     "gadget": "OnePlus Nord 4 5G",
     "animation_type": "thickness_profile_cmp"
+  },
+  {
+    "date_ist": "2026-12-26",
+    "gadget": "Sony WF-1000XM5",
+    "animation_type": "audio_waveform_anc"
   }
 ]
