@@ -18,14 +18,10 @@
     "october-2024-india-tech-roundup",
     "indian-tv-market-updates-2024",
     "indian_smart_device_tv_festival_deals_2026",
-    "indian_gadget_festivals_and_new_launches_2026"
+    "indian_gadget_festivals_and_new_launches_2026",
+    "indian_tech_sales_tv_iptv_smart_home_2026"
   ],
   "episodes": [
-    {
-      "id": "PmDGVeKBLvE",
-      "title": "വീട് സ്മാർട്ട് ആക്കാം! Top 5 Budget Smart Home Gadgets in Malayalam",
-      "category": "top5_budget"
-    },
     {
       "id": "m_oNYMuuRd4",
       "title": "സൂപ്പർ വിലയിൽ പുതിയ സ്മാർട്ട് ടിവികൾ | New Smart TVs in India",
@@ -94,6 +90,11 @@
     {
       "id": "WHMY0RPcdwc",
       "title": "ഇന്ത്യയിലെ പുതിയ ഗാഡ്ജറ്റുകളും വിലക്കുറവും! Gadget Pulse Malayalam",
+      "category": "top5_budget"
+    },
+    {
+      "id": "a5Ob4sJ4Y9Q",
+      "title": "ഈ ഗാഡ്ജറ്റുകൾ വാങ്ങിയാൽ പണം ലാഭിക്കാം! Latest Tech Updates Malayalam",
       "category": "top5_budget"
     }
   ]
