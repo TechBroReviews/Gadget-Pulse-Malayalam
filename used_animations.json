@@ -83,5 +83,10 @@
     "date_ist": "2026-12-26",
     "gadget": "Sony WF-1000XM5",
     "animation_type": "audio_waveform_anc"
+  },
+  {
+    "date_ist": "2026-12-26",
+    "gadget": "Nothing Ear (a)",
+    "animation_type": "battery_charge_curve"
   }
 ]
