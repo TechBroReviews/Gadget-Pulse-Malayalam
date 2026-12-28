@@ -93,5 +93,10 @@
     "date_ist": "2026-12-28",
     "gadget": "ASUS Vivobook S 15 OLED",
     "animation_type": "refresh_rate_motion"
+  },
+  {
+    "date_ist": "2026-12-29",
+    "gadget": "Samsung Galaxy S24 FE",
+    "animation_type": "zoom_crop_sim"
   }
 ]
