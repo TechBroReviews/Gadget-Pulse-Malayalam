@@ -19,14 +19,10 @@
     "indian-tv-market-updates-2024",
     "indian_smart_device_tv_festival_deals_2026",
     "indian_gadget_festivals_and_new_launches_2026",
-    "indian_tech_sales_tv_iptv_smart_home_2026"
+    "indian_tech_sales_tv_iptv_smart_home_2026",
+    "toshiba_apple_samsung_gadget_pulse_malayalam"
   ],
   "episodes": [
-    {
-      "id": "m_oNYMuuRd4",
-      "title": "സൂപ്പർ വിലയിൽ പുതിയ സ്മാർട്ട് ടിവികൾ | New Smart TVs in India",
-      "category": "top5_budget"
-    },
     {
       "id": "902WfpHla0Y",
       "title": "ഈ വർഷത്തെ കിടിലൻ ഗാഡ്ജറ്റുകൾ: വിലയും വിശേഷങ്ങളും അറിയാം! | Gadget Pulse Malayalam",
@@ -95,6 +91,11 @@
     {
       "id": "a5Ob4sJ4Y9Q",
       "title": "ഈ ഗാഡ്ജറ്റുകൾ വാങ്ങിയാൽ പണം ലാഭിക്കാം! Latest Tech Updates Malayalam",
+      "category": "top5_budget"
+    },
+    {
+      "id": "_DtMgfj7bgk",
+      "title": "ടോഷിബ മുതൽ ആപ്പിൾ വരെ! ഇന്ത്യയിലെ ഏറ്റവും പുതിയ ഗാഡ്ജറ്റുകൾ",
       "category": "top5_budget"
     }
   ]
