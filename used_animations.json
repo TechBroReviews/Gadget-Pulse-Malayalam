@@ -98,5 +98,10 @@
     "date_ist": "2026-12-29",
     "gadget": "Samsung Galaxy S24 FE",
     "animation_type": "zoom_crop_sim"
+  },
+  {
+    "date_ist": "2026-12-30",
+    "gadget": "OnePlus Nord Buds 3 Pro",
+    "animation_type": "audio_waveform_anc"
   }
 ]
