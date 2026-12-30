@@ -103,5 +103,10 @@
     "date_ist": "2026-12-30",
     "gadget": "OnePlus Nord Buds 3 Pro",
     "animation_type": "audio_waveform_anc"
+  },
+  {
+    "date_ist": "2026-12-30",
+    "gadget": "Soundcore Liberty 4 NC",
+    "animation_type": "battery_charge_curve"
   }
 ]
