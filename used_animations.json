@@ -113,5 +113,10 @@
     "date_ist": "2027-01-01",
     "gadget": "Wipro Smart LED Bulb 12W",
     "animation_type": "airflow_thermal_flow"
+  },
+  {
+    "date_ist": "2027-01-02",
+    "gadget": "Amazfit T-Rex 3",
+    "animation_type": "zoom_crop_sim"
   }
 ]
