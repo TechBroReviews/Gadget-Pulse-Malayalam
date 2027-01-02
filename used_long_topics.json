@@ -21,14 +21,10 @@
     "indian_gadget_festivals_and_new_launches_2026",
     "indian_tech_sales_tv_iptv_smart_home_2026",
     "toshiba_apple_samsung_gadget_pulse_malayalam",
-    "top-5-smart-home-gadgets-2024"
+    "top-5-smart-home-gadgets-2024",
+    "indian_tech_headlines_festive_deals_2026"
   ],
   "episodes": [
-    {
-      "id": "7erw0Nfoix8",
-      "title": "Budget മുതൽ Premium വരെയുള്ള പുതിയ Smart TV കളും Tech അപ്ഡേറ്റുകളും | Gadget Pulse",
-      "category": "top5_budget"
-    },
     {
       "id": "FjGvVOOKsRU",
       "title": "പുതിയ ടിവികൾ, ആപ്പിൾ ഹോം വ്യൂ; ഈ ആഴ്ചത്തെ പ്രധാന ടെക് വിശേഷങ്ങൾ! Tech Updates",
@@ -97,6 +93,11 @@
     {
       "id": "AIxYoMkO8Us",
       "title": "നിങ്ങളുടെ വീട് സ്മാർട്ട് ആക്കാം | Top 5 Smart Home Gadgets 2024",
+      "category": "top5_budget"
+    },
+    {
+      "id": "A28a5kGaIZU",
+      "title": "ഇന്ത്യയിലെ ഏറ്റവും പുതിയ ടെക് വിശേഷങ്ങളും കിടിലൻ ഗാഡ്ജറ്റ് ഓഫറുകളും! Tech Updates Malayalam",
       "category": "top5_budget"
     }
   ]
